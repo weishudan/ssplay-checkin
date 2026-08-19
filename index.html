@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2E7D6B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SSPLAY打卡">
+<title>SSPLAY 44天塑形打卡</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#F4F6F5; --card:#FFFFFF; --primary:#2E7D6B; --primary-dark:#1F5C4F;
+  --accent:#E8A33D; --danger:#C94F4F; --text:#263238; --muted:#7A8A8A;
+  --line:#E3E9E7; --done:#2E7D6B;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);padding-bottom:76px;min-height:100vh;
+}
+/* ===== 顶栏 ===== */
+.topbar{
+  position:sticky;top:0;z-index:50;background:var(--primary);color:#fff;
+  padding:14px 16px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+.topbar .title{font-size:18px;font-weight:700;letter-spacing:.5px}
+.topbar .date{font-size:12px;opacity:.9;margin-top:2px}
+.topbar .cal{margin-left:auto;font-size:14px;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px;font-weight:600;white-space:nowrap}
+/* ===== 阶段卡 ===== */
+.stage-card{
+  background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);color:#fff;
+  margin:12px;border-radius:14px;padding:16px;box-shadow:0 3px 10px rgba(46,125,107,.3);
+}
+.stage-card .stage-name{font-size:18px;font-weight:800;letter-spacing:1px}
+.stage-card .stage-time{font-size:12px;opacity:.9;margin-top:2px}
+.stage-card .stage-desc{font-size:13px;margin-top:8px;line-height:1.6;background:rgba(255,255,255,.12);border-radius:8px;padding:8px 10px}
+.stage-card .stage-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.stage-tag{font-size:11px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:10px}
+/* ===== 今日进度 ===== */
+.days-strip{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none}
+.days-strip::-webkit-scrollbar{display:none}
+.day-pill{flex:0 0 auto;width:40px;text-align:center;padding:6px 0;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer;transition:.15s}
+.day-pill .d{font-size:10px;color:var(--muted)}
+.day-pill .n{font-size:14px;font-weight:700;margin-top:1px}
+.day-pill.today{background:var(--accent);color:#fff;border-color:var(--accent)}
+.day-pill.done{border-color:var(--done)}
+.day-pill.done .n{color:var(--done)}
+.day-pill .dot{width:5px;height:5px;border-radius:50%;margin:2px auto 0;background:var(--done);display:none}
+.day-pill.done .dot{display:block}
+/* ===== 通用区块 ===== */
+.section{background:var(--card);margin:12px;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.section h2{font-size:16px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.section .sub{font-size:12px;color:var(--muted);margin-bottom:12px}
+.check-item{
+  display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;
+}
+.check-item:last-child{border-bottom:none}
+.check-item .cb{
+  width:24px;height:24px;border-radius:50%;border:2px solid #B0BEC5;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;transition:.15s;font-weight:700;
+}
+.check-item.checked .cb{background:var(--done);border-color:var(--done)}
+.check-item .label{font-size:15px;flex:1}
+.check-item.checked .label{color:var(--muted);text-decoration:line-through}
+.progress-ring-wrap{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.ring{width:64px;height:64px}
+.ring .val{font-size:16px;font-weight:700;fill:var(--primary-dark)}
+.stats-num{font-size:14px;color:var(--muted);line-height:1.8}
+.stats-num b{color:var(--primary);font-size:18px;font-weight:800}
+.tip-box{background:#FFF8E8;border-left:3px solid var(--accent);border-radius:6px;padding:8px 10px;font-size:12px;color:#8a6d1f;line-height:1.6;margin-bottom:12px}
+.warn-box{background:#FDECEC;border-left:3px solid var(--danger);border-radius:6px;padding:8px 10px;font-size:12px;color:#9a3b3b;line-height:1.6;margin-bottom:12px}
+/* ===== 底部导航 ===== */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);
+  display:flex;z-index:60;padding-bottom:env(safe-area-inset-bottom);
+}
+.bottom-nav button{
+  flex:1;padding:10px 0 8px;background:none;border:none;cursor:pointer;color:var(--muted);font-size:11px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.bottom-nav button.active{color:var(--primary)}
+.bottom-nav .ic{font-size:20px;line-height:1}
+/* ===== 页面切换 ===== */
+.page{display:none}
+.page.active{display:block}
+/* ===== 体重记录 ===== */
+.record-form{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.record-form input{flex:1;min-width:70px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;text-align:center}
+.record-form input:focus{outline:none;border-color:var(--primary)}
+.btn{background:var(--primary);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--bg);color:var(--primary);border:1px solid var(--primary)}
+.record-list .row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.record-list .row .date{width:56px;color:var(--muted);flex:0 0 auto}
+.record-list .row .vals{flex:1;display:flex;gap:10px;flex-wrap:wrap}
+.record-list .row .vals span{background:var(--bg);padding:4px 8px;border-radius:6px;font-size:12px}
+.record-list .row .del{color:var(--danger);border:none;background:none;font-size:16px;cursor:pointer}
+/* ===== 日历 ===== */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.cal-cell{aspect-ratio:1;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;position:relative}
+.cal-cell .daynum{font-size:15px;font-weight:700}
+.cal-cell.done{background:#E3F2EC;border-color:var(--done)}
+.cal-cell.done .daynum{color:var(--done)}
+.cal-cell.today{outline:2px solid var(--accent)}
+.cal-cell .tick{position:absolute;top:2px;right:4px;font-size:10px;color:var(--done)}
+.cal-cell .stage-mark{position:absolute;bottom:2px;left:0;right:0;font-size:7px;color:var(--muted)}
+/* ===== 计划参考 ===== */
+.tab-select{display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:12px;flex-wrap:wrap}
+.tab-select button{flex:1;min-width:22%;padding:8px;border:none;background:none;border-radius:8px;font-size:13px;color:var(--muted);cursor:pointer}
+.tab-select button.active{background:var(--primary);color:#fff;font-weight:600}
+.ref-block{margin-bottom:14px}
+.ref-block h3{font-size:14px;font-weight:700;color:var(--primary-dark);margin-bottom:6px;padding-left:10px;border-left:3px solid var(--primary)}
+.ref-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.ref-table th,.ref-table td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.ref-table th{background:#F0F6F4;font-weight:600}
+.ref-table tr:nth-child(even){background:#FAFCFB}
+.ref-block .ref-tip{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+.ref-kv{font-size:13px;line-height:1.9;padding:4px 0}
+.ref-kv b{color:var(--primary-dark)}
+/* ===== 备份 ===== */
+.backup-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.small-hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+hr.sep{border:none;border-top:1px solid var(--line);margin:12px 0}
+.empty{text-align:center;color:var(--muted);padding:30px 0;font-size:14px}
+.pill{display:inline-block;background:#E3F2EC;color:var(--primary-dark);padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;margin:2px 4px 2px 0}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="title">🌿 SSPLAY 塑形打卡</div>
+    <div class="date" id="todayLabel"></div>
+  </div>
+  <div class="cal" id="dayCount">Day 1 / 44</div>
+</div>
+
+<!-- 页面 1：今日打卡 -->
+<div class="page active" id="page-check">
+  <!-- 当前阶段卡 -->
+  <div class="stage-card" id="stageCard">
+    <div class="stage-name" id="stageName"></div>
+    <div class="stage-time" id="stageTime"></div>
+    <div class="stage-desc" id="stageDesc"></div>
+    <div class="stage-tags" id="stageTags"></div>
+  </div>
+
+  <div class="section">
+    <div class="progress-ring-wrap">
+      <svg class="ring" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="#E3E9E7" stroke-width="7"/>
+        <circle id="ringCircle" cx="32" cy="32" r="26" fill="none" stroke="var(--done)" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/>
+        <text x="32" y="38" text-anchor="middle" class="val" id="ringText">0%</text>
+      </svg>
+      <div class="stats-num" id="statsLine">今日 0/7 项完成</div>
+    </div>
+    <div class="sub">每日执行清单 · <span id="todayShape"></span></div>
+    <div class="tip-box" id="stageTip"></div>
+    <div id="checkList"></div>
+  </div>
+
+  <div class="section">
+    <h2>📏 今日记录</h2>
+    <div class="sub">填写体重与围度（周打卡日必填，平时可跳过）</div>
+    <div class="record-form">
+      <input id="inpWeight" type="number" step="0.1" placeholder="体重 kg">
+      <input id="inpWaist" type="number" step="0.1" placeholder="腰围 cm">
+      <input id="inpArm" type="number" step="0.1" placeholder="上臂围 cm">
+      <input id="inpThigh" type="number" step="0.1" placeholder="大腿围 cm">
+    </div>
+    <button class="btn" onclick="saveTodayRecord()">保存今日记录</button>
+  </div>
+</div>
+
+<!-- 页面 2：记录 -->
+<div class="page" id="page-record">
+  <div class="section">
+    <h2>📅 进度日历</h2>
+    <div class="sub">绿色=已打卡，高亮=今天，点击任意一天可回看打卡</div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="ref-tip" style="margin-top:8px" id="calLegend"></div>
+  </div>
+  <div class="section">
+    <h2>📊 体重与围度记录</h2>
+    <div class="sub" id="weekInfo"></div>
+    <div class="record-list" id="recordList"></div>
+    <div class="empty" id="recordEmpty">还没有记录，从「今日打卡」页填写吧</div>
+  </div>
+</div>
+
+<!-- 页面 3：计划参考 -->
+<div class="page" id="page-ref">
+  <div class="section">
+    <div class="tab-select" id="refTabs">
+      <button class="active" data-ref="today">今日标准</button>
+      <button data-ref="diet">饮食</button>
+      <button data-ref="exercise">运动</button>
+      <button data-ref="shaping">塑形</button>
+      <button data-ref="sprint">冲刺</button>
+    </div>
+    <div id="refContent"></div>
+  </div>
+</div>
+
+<!-- 页面 4：设置 -->
+<div class="page" id="page-set">
+  <div class="section">
+    <h2>⚙️ 数据管理</h2>
+    <div class="sub">数据保存在本机浏览器中，请定期导出备份</div>
+    <div class="backup-row">
+      <button class="btn" onclick="exportData()">📤 导出备份</button>
+      <button class="btn ghost" onclick="importData()">📥 导入备份</button>
+      <button class="btn ghost" onclick="resetData()" style="color:var(--danger);border-color:var(--danger)">🗑 清空</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json" style="display:none" onchange="handleImport(event)">
+  </div>
+  <div class="section">
+    <h2>🎯 目标概览</h2>
+    <div class="sub">SSPLAY 计划文档摘要</div>
+    <div class="stats-num">
+      身高 <b>160 cm</b> ｜ 起始体重 <b>60 kg</b> ｜ BMI <b>23.4</b><br>
+      主目标 <b>50 kg</b>（减 10 kg）｜ 保底 <b>53 kg</b><br>
+      塑形重点：脸型 / 手臂 / 腰腹 / 锁骨<br>
+      周期 <b>8.18 - 9.30</b>（44 天）｜ 拍摄日 <b>10.1</b>
+    </div>
+    <hr class="sep">
+    <div class="small-hint">
+      🌐 网页版（PWA），完全免费。手机浏览器打开后「添加到主屏幕」即可像 App 一样使用。<br><br>
+      🔒 数据仅存本机，卸载/清缓存会丢失，请定期导出备份。
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="active" data-page="page-check"><span class="ic">✅</span>今日</button>
+  <button data-page="page-record"><span class="ic">📅</span>记录</button>
+  <button data-page="page-ref"><span class="ic">📖</span>计划</button>
+  <button data-page="page-set"><span class="ic">⚙️</span>设置</button>
+</div>
+
+<script>
+/* ================= 计划数据 ================= */
+const START = new Date(2026, 7, 18); // 2026-08-18
+const TOTAL_DAYS = 44;
+const GOAL_WEIGHT = 50;
+
+/* ---- 阶段定义：根据日期自动切换 ---- */
+const STAGES = [
+  { key:'adapt',  name:'适应期', time:'8.18 - 8.31（第1-2周）', from:[2026,7,18], to:[2026,7,31],
+    desc:'建立饮食习惯、规律运动、去水肿。本阶段重点不是猛减，而是把三餐规律、控盐、饮水 1800ml+ 养成习惯，身体逐步适应热量缺口。',
+    tags:['预期减 2-2.5kg','去水肿','建立习惯'],
+    tip:'适应期提示：先让三餐规律、每天喝够 1800ml 水、晚上 23:00 前睡。体重初期下降快多为水分，不用惊喜也不用焦虑。' },
+  { key:'boost',  name:'加速期', time:'9.1 - 9.14（第3-4周）', from:[2026,8,1], to:[2026,8,14],
+    desc:'严格执行饮食、加大运动强度。坚持 1300 kcal 饮食，运动量拉满（每周 3 次跳舞 + 1-2 次羽毛球 + 塑形 4-5 次），进入稳定掉秤阶段。',
+    tags:['预期减 2-2.5kg','严格饮食','加大运动'],
+    tip:'加速期提示：体重可能进入平台，围度比体重更能反映变化。建议每周日固定时间称重，并量腰围、上臂围、大腿围。' },
+  { key:'sprint', name:'冲刺期', time:'9.15 - 9.28（第5-6周）', from:[2026,8,15], to:[2026,8,28],
+    desc:'精细控制、塑形强化、体态优化。严格控制饮食，9.15 后停止放纵餐，全力冲刺 50kg 主目标，同时加强塑形训练雕刻线条。',
+    tags:['预期减 2-3kg','停止放纵餐','塑形强化'],
+    tip:'冲刺期提示：9.15 后不再安排放纵餐。保持蛋白质充足，加大塑形（脸/手臂/腰腹/锁骨）训练，让线条更紧致。' },
+  { key:'shoot',  name:'拍摄周', time:'9.24 - 10.1', from:[2026,8,24], to:[2026,8,30],
+    desc:'排水、充碳、皮肤与状态管理。以 10.1 拍摄为终点倒排，控水控钠、拍摄前充碳，管理皮肤状态，让体态和线条在镜头前最佳。',
+    tags:['控水控钠','充碳','皮肤管理'],
+    tip:'拍摄周提示：9.24-9.29 控水控钠（盐 <5g、多喝水助排水），9.28-9.29 充碳，9.30 拍摄前晚早睡，10.1 当天保持轻松好状态。' },
+];
+
+/* 每日执行清单 7 项 */
+const DAILY_ITEMS = [
+  {key:'meal', label:'三餐达标（蛋白质 + 蔬菜）'},
+  {key:'coffee', label:'咖啡 1 杯（保持不变）'},
+  {key:'water', label:'饮水 1800ml+'},
+  {key:'salt', label:'盐 < 5g'},
+  {key:'steps', label:'步数达标（7000 步+/日）'},
+  {key:'exercise', label:'运动 / 塑形完成'},
+  {key:'sleep', label:'23:00 前入睡'},
+];
+
+/* 每日塑形组合（dow: 0=周日） */
+const SHAPE_PLAN = {
+  1:'腰腹核心 + 手臂', 2:'锁骨肩背 + 脸型', 3:'腰腹核心 + 脸型',
+  4:'手臂 + 脸型', 5:'锁骨肩背 + 腰腹核心', 6:'四部位各做 1 组（轻量）', 0:'休息 / 全身拉伸',
+};
+
+/* 一周 7 天饮食餐单（从计划文档 ROW 30-36） */
+const WEEK_MEALS = {
+  周一:{b:'水煮蛋1个+全麦面包1片+无糖豆浆250ml', l:'杂粮饭130g+鸡胸肉炒西蓝花+凉拌黄瓜', d:'清蒸鲈鱼120g+清炒生菜200g+玉米半根'},
+  周二:{b:'燕麦40g+低脂牛奶200ml+水煮蛋1个', l:'糙米饭130g+番茄炒蛋+白灼虾120g+炒油麦菜', d:'豆腐蔬菜汤+蒸红薯150g'},
+  周三:{b:'蒸红薯150g+水煮蛋1个+苹果半个', l:'荞麦面150g+酱牛肉80g+凉拌菠菜', d:'香煎龙利鱼120g+蒜蓉西兰花200g+杂粮饭半碗'},
+  周四:{b:'全麦三明治+无糖酸奶100g', l:'杂粮饭130g+青椒炒牛肉120g+冬瓜汤', d:'鸡胸沙拉+玉米1根'},
+  周五:{b:'小米粥1碗+水煮蛋1个+凉拌黄瓜', l:'糙米饭130g+清蒸鳕鱼120g+白灼菜心200g', d:'丝瓜炒蛋+卤水豆腐100g+番茄汤'},
+  周六:{b:'燕麦40g+低脂牛奶200ml+水煮蛋1个', l:'杂粮饭130g+去皮鸡腿肉150g(孜然烤)+清炒莴笋', d:'冬瓜海带汤+白灼虾仁100g+凉拌木耳'},
+  周日:{b:'全麦馒头1个+无糖豆浆250ml+水煮蛋1个', l:'杂粮饭130g+番茄龙利鱼150g+蒜蓉空心菜200g', d:'番茄豆腐汤+水煮蛋1个+玉米半根'},
+};
+
+/* 一周运动课表（ROW 44-50） */
+const WEEK_EXERCISE = {
+  周一:{m:'快走15分钟', n:'通勤回家+午餐午休', e:'跳舞40分钟（尊巴/韩舞）', target:'7000步+'},
+  周二:{m:'快走15分钟', n:'通勤回家+午餐午休', e:'塑形25分钟+散步20分钟', target:'7000步+'},
+  周三:{m:'快走15分钟', n:'通勤回家+午餐午休', e:'羽毛球1小时', target:'7000步+'},
+  周四:{m:'快走15分钟', n:'通勤回家+午餐午休', e:'跳舞40分钟+塑形15分钟', target:'7000步+'},
+  周五:{m:'快走15分钟', n:'通勤回家+午餐午休', e:'塑形25分钟+散步20分钟', target:'7000步+'},
+  周六:{m:'散步20分钟', n:'跳舞45分钟或羽毛球1小时', e:'轻松散步40分钟', target:'10000步+'},
+  周日:{m:'散步30分钟+全身拉伸', n:'午休', e:'休息', target:'8000步'},
+};
+
+/* ================= 存储 ================= */
+function loadStore(){ try{ return JSON.parse(localStorage.getItem('ssplay_data')) || {}; }catch(e){ return {}; } }
+function saveStore(s){ localStorage.setItem('ssplay_data', JSON.stringify(s)); }
+function dayKey(d){ return 'd' + d; }
+function dayIndex(date){
+  const ms = new Date(date.getFullYear(), date.getMonth(), date.getDate()) - START;
+  return Math.floor(ms / 86400000);
+}
+function dateFromIndex(i){ const d = new Date(START); d.setDate(START.getDate()+i); return d; }
+function fmtDate(d){ return (d.getMonth()+1) + '.' + d.getDate(); }
+function countBits(n){ let c=0; while(n){ n&=n-1; c++; } return c; }
+
+/* 判断某索引所在阶段 */
+function stageOf(i){
+  const d = dateFromIndex(i);
+  for(const s of STAGES){
+    const f = new Date(s.from[0], s.from[1]-1, s.from[2]);
+    const t = new Date(s.to[0], s.to[1]-1, s.to[2]);
+    if(d >= f && d <= t) return s;
+  }
+  return STAGES[0];
+}
+
+/* ================= 今日打卡 ================= */
+let store = loadStore();
+let selIndex = dayIndex(new Date());
+
+function renderCheck(){
+  const today = dateFromIndex(selIndex);
+  const dow = today.getDay();
+  const stage = stageOf(selIndex);
+  const wk = ['日','一','二','三','四','五','六'][dow];
+  const dayName = ['周日','周一','周二','周三','周四','周五','周六'][dow];
+
+  document.getElementById('todayLabel').textContent =
+    (selIndex===dayIndex(new Date()) ? '今天 · ' : '') + (today.getMonth()+1)+'月'+today.getDate()+'日 · 周'+wk+' · 第'+(selIndex+1)+'天';
+  document.getElementById('dayCount').textContent = 'Day '+(selIndex+1)+' / '+TOTAL_DAYS;
+
+  // 阶段卡
+  document.getElementById('stageName').textContent = stage.name;
+  document.getElementById('stageTime').textContent = stage.time;
+  document.getElementById('stageDesc').textContent = stage.desc;
+  document.getElementById('stageTags').innerHTML = stage.tags.map(t=>'<span class="stage-tag">'+t+'</span>').join('');
+
+  // 今日塑形与标准提示
+  document.getElementById('todayShape').textContent = dayName + ' 塑形：' + SHAPE_PLAN[dow];
+  document.getElementById('stageTip').textContent = stage.tip;
+
+  // 每日清单
+  const list = document.getElementById('checkList');
+  const data = store[dayKey(selIndex)] || {done:0};
+  list.innerHTML = '';
+  DAILY_ITEMS.forEach((it, idx) => {
+    const on = (data.done & (1<<idx)) !== 0;
+    const div = document.createElement('div');
+    div.className = 'check-item' + (on ? ' checked' : '');
+    div.onclick = () => toggleItem(idx);
+    div.innerHTML = '<div class="cb">' + (on ? '✓' : '') + '</div><div class="label">' + it.label + '</div>';
+    list.appendChild(div);
+  });
+
+  // 进度环
+  const cnt = countBits(data.done);
+  const pct = Math.round(cnt/DAILY_ITEMS.length*100);
+  document.getElementById('ringCircle').style.strokeDashoffset = 163.4 * (1 - cnt/DAILY_ITEMS.length);
+  document.getElementById('ringText').textContent = pct + '%';
+  document.getElementById('statsLine').innerHTML = '今日 <b>'+cnt+'</b>/'+DAILY_ITEMS.length+' 项完成';
+
+  // 预填记录
+  const rec = store['record_'+dayKey(selIndex)];
+  ['inpWeight','inpWaist','inpArm','inpThigh'].forEach(id=>document.getElementById(id).value='');
+  if(rec){
+    if(rec.weight) document.getElementById('inpWeight').value = rec.weight;
+    if(rec.waist) document.getElementById('inpWaist').value = rec.waist;
+    if(rec.arm) document.getElementById('inpArm').value = rec.arm;
+    if(rec.thigh) document.getElementById('inpThigh').value = rec.thigh;
+  }
+}
+
+function toggleItem(idx){
+  const key = dayKey(selIndex);
+  const data = store[key] || {done:0};
+  if((data.done & (1<<idx)) !== 0) data.done &= ~(1<<idx); else data.done |= (1<<idx);
+  store[key] = data; saveStore(store); renderCheck(); renderCal();
+}
+
+function saveTodayRecord(){
+  const key = 'record_'+dayKey(selIndex);
+  store[key] = {
+    weight: document.getElementById('inpWeight').value,
+    waist: document.getElementById('inpWaist').value,
+    arm: document.getElementById('inpArm').value,
+    thigh: document.getElementById('inpThigh').value,
+  };
+  saveStore(store); renderRecords();
+  alert('已保存今日记录 ✓');
+}
+
+/* ================= 进度日历 ================= */
+function renderCal(){
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const tIdx = dayIndex(new Date());
+  const legend = document.getElementById('calLegend');
+  legend.innerHTML = STAGES.map(s=>'<span class="pill">'+s.name+'</span>').join('') + ' 随日期自动切换，点击色块查看对应阶段标准。';
+  for(let i=0;i<TOTAL_DAYS;i++){
+    const d = dateFromIndex(i);
+    const done = store[dayKey(i)] ? countBits(store[dayKey(i)].done) : 0;
+    const st = stageOf(i);
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell';
+    if(done > 0) cell.classList.add('done');
+    if(i===tIdx) cell.classList.add('today');
+    cell.innerHTML = '<div class="daynum">' + d.getDate() + '</div>' +
+      '<div style="font-size:9px;color:var(--muted)">'+(i+1)+'天</div>' +
+      (done>=DAILY_ITEMS.length ? '<span class="tick">✔</span>' : '') +
+      '<div class="stage-mark">'+st.name+'</div>';
+    cell.onclick = ()=>{ selIndex=i; renderCheck(); renderCal(); showPage('page-check'); };
+    grid.appendChild(cell);
+  }
+}
+
+/* ================= 记录列表 ================= */
+function renderRecords(){
+  const list = document.getElementById('recordList');
+  list.innerHTML = '';
+  let has = false;
+  for(let i=TOTAL_DAYS-1;i>=0;i--){
+    const rec = store['record_'+dayKey(i)];
+    if(!rec || (!rec.weight && !rec.waist && !rec.arm && !rec.thigh)) continue;
+    has = true;
+    const d = dateFromIndex(i);
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<div class="date">'+fmtDate(d)+'</div><div class="vals">' +
+      (rec.weight ? '<span>⚖️'+rec.weight+'kg</span>':'') +
+      (rec.waist ? '<span>腰'+rec.waist+'</span>':'') +
+      (rec.arm ? '<span>臂'+rec.arm+'</span>':'') +
+      (rec.thigh ? '<span>腿'+rec.thigh+'</span>':'') +
+      '</div><button class="del" onclick="delRecord('+i+')">✕</button>';
+    list.appendChild(row);
+  }
+  document.getElementById('recordEmpty').style.display = has ? 'none' : 'block';
+  const first = (function(){ for(let i=0;i<TOTAL_DAYS;i++){ const r=store['record_'+dayKey(i)]; if(r&&r.weight) return {i:i,w:parseFloat(r.weight)}; } return null; })();
+  if(first){
+    const diff = first.w - GOAL_WEIGHT;
+    document.getElementById('weekInfo').innerHTML =
+      '首次记录 '+fmtDate(dateFromIndex(first.i))+'：<b>'+first.w+' kg</b>，距主目标还需减 <b>'+diff.toFixed(1)+' kg</b>（BMI 目标 19.5）';
+  } else {
+    document.getElementById('weekInfo').textContent = '尚未记录体重，开始记录后这里会显示进度。每周日称重记录效果最好。';
+  }
+}
+function delRecord(i){ delete store['record_'+dayKey(i)]; saveStore(store); renderRecords(); }
+
+/* ================= 计划参考（完整知识库） ================= */
+function refToday(){
+  const stage = stageOf(selIndex);
+  const d = dateFromIndex(selIndex);
+  const dayName = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  const meals = WEEK_MEALS[dayName];
+  const ex = WEEK_EXERCISE[dayName];
+  let h = '<h2 style="font-size:15px;margin-bottom:4px">📌 今日（'+dayName+'）执行标准</h2>';
+  h += '<div class="sub">所在阶段：'+stage.name+'（'+stage.time+'）</div>';
+  h += '<div class="ref-block"><h3>当前阶段要求</h3><div class="ref-kv">'+stage.desc+'</div>'+
+       '<div class="tip-box" style="margin-top:6px">'+stage.tip+'</div></div>';
+  h += '<div class="ref-block"><h3>今日三餐（约 1300 kcal）</h3>' +
+       '<table class="ref-table"><tr><th>餐次</th><th>安排</th></tr>' +
+       '<tr><td>早餐 ≈300</td><td>'+meals.b+'</td></tr>' +
+       '<tr><td>午餐 ≈450</td><td>'+meals.l+'</td></tr>' +
+       '<tr><td>咖啡 170</td><td>下午 15:00 前，保持原样</td></tr>' +
+       '<tr><td>晚餐 ≈380</td><td>'+meals.d+'<br><span style="color:var(--muted)">19:30 前完成进食</span></td></tr>' +
+       '</table></div>';
+  h += '<div class="ref-block"><h3>今日运动安排</h3>' +
+       '<table class="ref-table"><tr><th>时段</th><th>安排</th></tr>' +
+       '<tr><td>早晨</td><td>'+ex.m+'</td></tr>' +
+       '<tr><td>午间</td><td>'+ex.n+'</td></tr>' +
+       '<tr><td>晚间 19:30 后</td><td>'+ex.e+'</td></tr>' +
+       '<tr><td>步数目标</td><td>'+ex.target+'</td></tr>' +
+       '</table></div>';
+  h += '<div class="ref-block"><h3>今日塑形</h3><div class="ref-kv">'+SHAPE_PLAN[d.getDay()]+'（15-25 分钟，居家）</div></div>';
+  h += '<div class="ref-block"><h3>每日硬标准（不可妥协）</h3><div class="ref-kv">' +
+       '✅ 三餐达标（蛋白质+蔬菜）　✅ 咖啡 1 杯　✅ 饮水 1800ml+　✅ 盐 &lt;5g　✅ 步数达标　✅ 运动/塑形完成　✅ 23:00 前入睡</div></div>';
+  return h;
+}
+
+function refDiet(){
+  let h = '<h2 style="font-size:15px;margin-bottom:4px">🍽 每日饮食方案</h2>';
+  h += '<div class="sub">全天约 1300 kcal（含咖啡 170）· 午餐晚餐家常菜，中午回家现做 · 食材可同类等量替换（鸡↔鱼↔虾↔豆腐）</div>';
+  h += '<div class="ref-block"><h3>热量分配</h3>' +
+       '<table class="ref-table"><tr><th>餐次</th><th>时间</th><th>热量</th><th>内容原则</th></tr>' +
+       '<tr><td>早餐</td><td>8:00 前</td><td>≈300 kcal</td><td>优质蛋白 + 慢碳水 + 少量水果</td></tr>' +
+       '<tr><td>午餐</td><td>12:30-13:00</td><td>≈450 kcal</td><td>主食 + 蛋白质 + 大量蔬菜</td></tr>' +
+       '<tr><td>下午咖啡</td><td>15:00 前</td><td>170 kcal</td><td>保持不变，不可替换</td></tr>' +
+       '<tr><td>晚餐</td><td>18:30-19:00</td><td>≈380 kcal</td><td>低碳水 + 蛋白质 + 大量蔬菜</td></tr>' +
+       '</table></div>';
+  h += '<div class="ref-block"><h3>一周 7 天餐单（可直接照做）</h3><table class="ref-table"><tr><th>星期</th><th>早餐 ≈300</th><th>午餐 ≈450</th><th>晚餐 ≈380</th></tr>';
+  Object.keys(WEEK_MEALS).forEach(dn=>{
+    const m = WEEK_MEALS[dn];
+    h += '<tr><td>'+dn+'</td><td>'+m.b+'</td><td>'+m.l+'</td><td>'+m.d+'</td></tr>';
+  });
+  h += '</table></div>';
+  h += '<div class="ref-block"><h3>放纵餐（防止反弹）</h3><div class="ref-kv">' +
+       '每 2 周 1 次（第 2、4 周周末），共 2-3 次；周日午餐，早晚餐保持清淡；挑最想吃的一餐吃到八九分饱。<br>' +
+       '<b>9.15 后（冲刺期）停止放纵餐。</b></div></div>';
+  h += '<div class="ref-block"><h3>加餐与控盐</h3><div class="ref-kv">' +
+       '饮水 <b>1800ml+</b> / 天，帮助代谢与去水肿。<br>全程控盐 <b>&lt;5g</b>，少酱料、少腌制，防水肿。白天多喝水，晚上适当减少。</div></div>';
+  return h;
+}
+
+function refExercise(){
+  let h = '<h2 style="font-size:15px;margin-bottom:4px">🏃 每周运动计划</h2>';
+  h += '<div class="sub">结合作息（上班 9:00-12:00 / 14:00-18:00，午间通勤回家）与爱好（散步、跳舞、羽毛球）。运动集中早晨起床后与晚间 19:30 后（餐后 1 小时）。</div>';
+  h += '<div class="ref-block"><h3>周循环课表</h3><table class="ref-table"><tr><th>星期</th><th>早间</th><th>午间</th><th>晚间 19:30 后</th><th>日目标</th></tr>';
+  Object.keys(WEEK_EXERCISE).forEach(dn=>{
+    const e = WEEK_EXERCISE[dn];
+    h += '<tr><td>'+dn+'</td><td>'+e.m+'</td><td>'+e.n+'</td><td>'+e.e+'</td><td>'+e.target+'</td></tr>';
+  });
+  h += '</table></div>';
+  h += '<div class="ref-block"><h3>每周运动总量</h3><table class="ref-table"><tr><th>项目</th><th>频次</th><th>每次时长</th><th>时段</th></tr>' +
+       '<tr><td>跳舞（燃脂）</td><td>每周 3 次</td><td>40-45 分钟</td><td>晚间室内</td></tr>' +
+       '<tr><td>羽毛球（燃脂+乐趣）</td><td>每周 1-2 次</td><td>60 分钟</td><td>室内馆或傍晚场</td></tr>' +
+       '<tr><td>快走/散步（日常）</td><td>每天</td><td>20-40 分钟</td><td>早晨 + 晚间餐后</td></tr>' +
+       '<tr><td>塑形训练</td><td>每周 4-5 次</td><td>15-25 分钟</td><td>晚间室内</td></tr>' +
+       '</table></div>';
+  h += '<div class="ref-block"><h3>强度要求</h3><div class="ref-kv">加速期（第3-4周）适当加大强度；冲刺期（第5-6周）以塑形强化与体态优化为主。</div></div>';
+  return h;
+}
+
+function refShaping(){
+  let h = '<h2 style="font-size:15px;margin-bottom:4px">💪 专项塑形（脸 / 手臂 / 腰腹 / 锁骨）</h2>';
+  h += '<div class="sub">每天从 4 个部位选 1-2 项组合训练，总时长 15-25 分钟，居家即可完成。</div>';
+  h += '<div class="ref-block"><h3>部位训练要点</h3><table class="ref-table"><tr><th>部位</th><th>频次</th><th>时长</th><th>要点</th></tr>' +
+       '<tr><td>脸型 / 下颌线</td><td>建议每天</td><td>约 8 分钟</td><td>瘦脸操、舌头顶上颚、下巴前伸，紧致下颌线</td></tr>' +
+       '<tr><td>手臂（天鹅臂）</td><td>隔天</td><td>约 8 分钟</td><td>天鹅臂开合、肩颈拉伸，纤细上臂</td></tr>' +
+       '<tr><td>腰腹核心</td><td>每周 4-5 次</td><td>约 10 分钟</td><td>平板支撑、卷腹、侧腹训练，收紧核心</td></tr>' +
+       '<tr><td>锁骨 / 肩背</td><td>每周 4-5 次</td><td>约 8 分钟</td><td>耸肩绕肩、靠墙天使，改善体态露出锁骨</td></tr>' +
+       '</table></div>';
+  h += '<div class="ref-block"><h3>每日组合建议</h3><table class="ref-table"><tr><th>星期</th><th>塑形组合</th></tr>';
+  Object.keys(SHAPE_PLAN).forEach(k=>{
+    h += '<tr><td>'+['周日','周一','周二','周三','周四','周五','周六'][k]+'</td><td>'+SHAPE_PLAN[k]+'</td></tr>';
+  });
+  h += '</table><div class="ref-tip">塑形对体态和线条的改善，比单纯减重对拍摄效果更重要。</div></div>';
+  return h;
+}
+
+function refSprint(){
+  const sprints = [
+    ['控水控钠', '9.24 - 9.29', '严格控盐 &lt;5g，多喝水帮助排水（勿憋尿）。减少钠摄入，避免水肿，让轮廓更清晰。'],
+    ['充碳', '9.28 - 9.29（拍摄前2-3天）', '适当补充碳水，让肌肉充盈、皮肤光泽，拍摄时线条更饱满。'],
+    ['拍摄前一天', '9.30', '晚餐清淡、早睡（23:00 前），保证充足睡眠，睡前少喝水防浮肿。'],
+    ['拍摄当天', '10.1', '保持轻松好状态，早上一杯咖啡（照常），正常饮食，自信最重要。'],
+  ];
+  let h = '<h2 style="font-size:15px;margin-bottom:4px">🎬 拍摄前一周冲刺（9.24 - 10.1）</h2>';
+  h += '<div class="sub">以 10.1 拍摄为终点倒排，重在排水、充碳、状态与皮肤管理。</div>';
+  h += '<div class="ref-block"><h3>冲刺时间表</h3><table class="ref-table"><tr><th>项目</th><th>时间</th><th>要点</th></tr>';
+  sprints.forEach(s=>{ h += '<tr><td><b>'+s[0]+'</b></td><td>'+s[1]+'</td><td>'+s[2]+'</td></tr>'; });
+  h += '</table></div>';
+  h += '<div class="ref-block"><h3>皮肤与状态管理（全程 + 冲刺期）</h3><div class="ref-kv">' +
+       '全程保持皮肤清洁补水；冲刺期加强护肤、保证睡眠，让皮肤水润透亮。拍摄效果取决于体态、线条与皮肤状态，而非单纯体重。</div></div>';
+  h += '<div class="warn-box">温馨提示：6 周减 10 kg 属于激进目标，计划以「主目标 50kg、保底 53kg」双轨推进。身体状态比数字更重要，如有不适及时调整。</div>';
+  return h;
+}
+
+function renderRef(tab){
+  const map = { today:refToday, diet:refDiet, exercise:refExercise, shaping:refShaping, sprint:refSprint };
+  document.getElementById('refContent').innerHTML = map[tab]();
+}
+let currentRefTab = 'today';
+
+/* ================= 导航 ================= */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active', b.dataset.page===id));
+  if(id==='page-record'){ renderCal(); renderRecords(); }
+  if(id==='page-ref') renderRef(currentRefTab);
+}
+document.querySelectorAll('.bottom-nav button').forEach(b=>{ b.onclick=()=>showPage(b.dataset.page); });
+document.querySelectorAll('#refTabs button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#refTabs button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); currentRefTab=b.dataset.ref; renderRef(currentRefTab);
+  };
+});
+
+/* ================= 备份 ================= */
+function exportData(){
+  const blob = new Blob([JSON.stringify(store)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ssplay_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function importData(){ document.getElementById('importFile').click(); }
+function handleImport(e){
+  const f = e.target.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    try{ store = JSON.parse(ev.target.result); saveStore(store); renderCheck(); renderCal(); renderRecords(); alert('导入成功 ✓'); }
+    catch(err){ alert('导入失败：文件格式不正确'); }
+  };
+  reader.readAsText(f); e.target.value='';
+}
+function resetData(){
+  if(!confirm('确定清空所有打卡数据？此操作不可恢复！')) return;
+  store = {}; saveStore(store); renderCheck(); renderCal(); renderRecords(); alert('已清空数据');
+}
+
+/* ================= 初始化 ================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+}
+renderCheck();
+renderCal();
+renderRecords();
+renderRef('today');
+</script>
+</body>
+</html>
