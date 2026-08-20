@@ -119,6 +119,8 @@ body{
 .ref-table th{background:#F0F6F4;font-weight:600}
 .ref-table tr:nth-child(even){background:#FAFCFB}
 .ref-block .ref-tip{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+.bili-link{display:inline-block;padding:3px 8px;background:var(--primary);color:#fff;border-radius:6px;font-size:12px;text-decoration:none;white-space:nowrap}
+.bili-link:active{opacity:.8}
 .ref-kv{font-size:13px;line-height:1.9;padding:4px 0}
 .ref-kv b{color:var(--primary-dark)}
 /* ===== 备份 ===== */
@@ -539,11 +541,12 @@ function refExercise(){
 function refShaping(){
   let h = '<h2 style="font-size:15px;margin-bottom:4px">💪 专项塑形（脸 / 手臂 / 腰腹 / 锁骨）</h2>';
   h += '<div class="sub">每天从 4 个部位选 1-2 项组合训练，总时长 15-25 分钟，居家即可完成。</div>';
-  h += '<div class="ref-block"><h3>部位训练要点</h3><table class="ref-table"><tr><th>部位</th><th>频次</th><th>时长</th><th>要点</th></tr>' +
-       '<tr><td>脸型 / 下颌线</td><td>建议每天</td><td>约 8 分钟</td><td>瘦脸操、舌头顶上颚、下巴前伸，紧致下颌线</td></tr>' +
-       '<tr><td>手臂（天鹅臂）</td><td>隔天</td><td>约 8 分钟</td><td>天鹅臂开合、肩颈拉伸，纤细上臂</td></tr>' +
-       '<tr><td>腰腹核心</td><td>每周 4-5 次</td><td>约 10 分钟</td><td>平板支撑、卷腹、侧腹训练，收紧核心</td></tr>' +
-       '<tr><td>锁骨 / 肩背</td><td>每周 4-5 次</td><td>约 8 分钟</td><td>耸肩绕肩、靠墙天使，改善体态露出锁骨</td></tr>' +
+  const bili = (kw)=>'https://search.bilibili.com/all?keyword='+encodeURIComponent(kw);
+  h += '<div class="ref-block"><h3>部位训练要点 <span style="font-size:11px;font-weight:400;color:#888">（点「跟练」跳 B站搜索视频）</span></h3><table class="ref-table"><tr><th>部位</th><th>频次</th><th>时长</th><th>要点</th><th>跟练</th></tr>' +
+       '<tr><td>脸型 / 下颌线</td><td>建议每天</td><td>约 8 分钟</td><td>瘦脸操、舌头顶上颚、下巴前伸，紧致下颌线</td><td><a class="bili-link" href="'+bili('瘦脸操 下颌线 紧致')+'" target="_blank" rel="noopener">B站↗</a></td></tr>' +
+       '<tr><td>手臂（天鹅臂）</td><td>隔天</td><td>约 8 分钟</td><td>天鹅臂开合、肩颈拉伸，纤细上臂</td><td><a class="bili-link" href="'+bili('天鹅臂 跟练')+'" target="_blank" rel="noopener">B站↗</a></td></tr>' +
+       '<tr><td>腰腹核心</td><td>每周 4-5 次</td><td>约 10 分钟</td><td>平板支撑、卷腹、侧腹训练，收紧核心</td><td><a class="bili-link" href="'+bili('腰腹核心 训练 跟练')+'" target="_blank" rel="noopener">B站↗</a></td></tr>' +
+       '<tr><td>锁骨 / 肩背</td><td>每周 4-5 次</td><td>约 8 分钟</td><td>耸肩绕肩、靠墙天使，改善体态露出锁骨</td><td><a class="bili-link" href="'+bili('锁骨 肩背 体态 改善')+'" target="_blank" rel="noopener">B站↗</a></td></tr>' +
        '</table></div>';
   h += '<div class="ref-block"><h3>每日组合建议</h3><table class="ref-table"><tr><th>星期</th><th>塑形组合</th></tr>';
   Object.keys(SHAPE_PLAN).forEach(k=>{
